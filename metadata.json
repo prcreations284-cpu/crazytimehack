@@ -1,0 +1,6 @@
+{
+  "name": "Crazy Time AI Terminal",
+  "description": "Futuristic Crazy Time simulation terminal with role-based access, daily analysis quotas, draggable broadcast player, and administrator console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
