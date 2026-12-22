@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ShieldAlert, Eye, EyeOff, ArrowLeft, ShieldCheck, Crown, Lock } from 'lucide-react';
+import { ShieldAlert, Eye, EyeOff, ArrowLeft, ShieldCheck, Crown, Lock, UserPlus, Send } from 'lucide-react';
 import { api, ApiError } from '../lib/api.ts';
 import type { AppSettings, PublicUser, SetupStatus } from '../types.ts';
 import { MatrixBackground } from './MatrixBackground.tsx';
@@ -397,18 +397,36 @@ export function AuthView({
                   </button>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className={`${mode === 'admin' ? 'btn-premium' : 'btn-primary'} mt-2 h-12 w-full text-sm uppercase tracking-wide`}
-                >
-                  <Lock className="h-4 w-4" />
-                  {submitting
-                    ? 'Authenticating...'
-                    : mode === 'admin'
-                    ? 'Enter Admin Console'
-                    : 'Login to Terminal'}
-                </button>
+                {mode === 'user' ? (
+                  <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="btn-primary h-12 w-full px-3 text-xs uppercase tracking-wide whitespace-nowrap"
+                    >
+                      <Lock className="h-4 w-4 shrink-0" />
+                      {submitting ? 'Authenticating...' : 'Login to Terminal'}
+                    </button>
+                    <a
+                      href="https://t.me/crazytimehack999"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-secondary h-12 w-full px-3 text-xs uppercase tracking-wide whitespace-nowrap"
+                    >
+                      <UserPlus className="h-4 w-4 shrink-0" />
+                      Create Account
+                    </a>
+                  </div>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn-premium mt-2 h-12 w-full text-sm uppercase tracking-wide"
+                  >
+                    <Lock className="h-4 w-4" />
+                    {submitting ? 'Authenticating...' : 'Enter Admin Console'}
+                  </button>
+                )}
               </form>
             )}
 
@@ -474,6 +492,23 @@ export function AuthView({
 
             {mode === 'forgot' && (
               <form onSubmit={handleForgotSubmit} className="space-y-4">
+                <div className="rounded-2xl border border-[#3FA7FF]/45 bg-[#168BEA]/15 p-4 text-xs leading-relaxed text-white">
+                  <div className="flex items-start gap-2.5">
+                    <Send className="mt-0.5 h-4 w-4 shrink-0 text-[#58B4FF]" />
+                    <p>
+                      To reset your password, message{' '}
+                      <a
+                        href="https://t.me/nehayz"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-[#FFD12E] underline underline-offset-2 hover:text-white"
+                      >
+                        https://t.me/nehayz
+                      </a>{' '}
+                      on Telegram with your email.
+                    </p>
+                  </div>
+                </div>
                 <div>
                   <label htmlFor="forgot-id" className="mb-1.5 block text-xs font-semibold text-[#C3CBE0]">
                     Username or Email

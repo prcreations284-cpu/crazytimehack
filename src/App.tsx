@@ -13,6 +13,7 @@ import { AuthView } from './components/AuthView.tsx';
 import { UserDashboard } from './components/UserDashboard.tsx';
 import { AdminDashboard } from './components/AdminDashboard.tsx';
 import { AnalysisOverlay } from './components/AnalysisOverlay.tsx';
+import { FloatingRoundWidget } from './components/FloatingRoundWidget.tsx';
 
 type ViewMode = 'dashboard' | 'admin';
 
@@ -273,6 +274,20 @@ export default function App() {
     animationDoneRef.current = false;
   };
 
+  const handleRefreshGlobalRound = useCallback(async () => {
+    const res = await api.getCurrentRecommendation();
+    setCurrentRound(res.enabled ? res.round : null);
+    if (res.enabled && res.round) {
+      setSyncedRoundVisible(true);
+    }
+  }, []);
+
+  const handleQuickGenerateRound = useCallback(async () => {
+    const res = await api.adminGenerateGlobalRound();
+    setCurrentRound(res.round);
+    setSyncedRoundVisible(true);
+  }, []);
+
   if (booting) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#10152B] text-white">
@@ -315,24 +330,33 @@ export default function App() {
 
   if (view === 'admin' && user.role === 'super_admin') {
     return (
-      <AdminDashboard
-        currentUser={user}
-        onBackToDashboard={async () => {
-          setView('dashboard');
-          try {
-            const dash = await api.getDashboard();
-            setUser(dash.user);
-            handleSettingsUpdated(dash.settings);
-            setHistory(dash.history);
-            setCurrentRound(dash.currentRound);
-          } catch {
-            // Keep existing state
-          }
-        }}
-        onSettingsUpdated={handleSettingsUpdated}
-        onRoundUpdated={(round) => setCurrentRound(round)}
-        onLogout={() => void handleLogout()}
-      />
+      <>
+        <AdminDashboard
+          currentUser={user}
+          onBackToDashboard={async () => {
+            setView('dashboard');
+            try {
+              const dash = await api.getDashboard();
+              setUser(dash.user);
+              handleSettingsUpdated(dash.settings);
+              setHistory(dash.history);
+              setCurrentRound(dash.currentRound);
+            } catch {
+              // Keep existing state
+            }
+          }}
+          onSettingsUpdated={handleSettingsUpdated}
+          onRoundUpdated={(round) => setCurrentRound(round)}
+          onLogout={() => void handleLogout()}
+        />
+        <FloatingRoundWidget
+          currentRound={currentRound}
+          enabled={settings.globalRecommendationsEnabled}
+          isAdmin
+          onRefresh={handleRefreshGlobalRound}
+          onGenerateNewRound={handleQuickGenerateRound}
+        />
+      </>
     );
   }
 
@@ -357,6 +381,16 @@ export default function App() {
           errorMessage={analysisError}
           onCancel={handleCancelOverlay}
           onComplete={handleAnimationComplete}
+        />
+      )}
+
+      {!analyzing && (
+        <FloatingRoundWidget
+          currentRound={currentRound}
+          enabled={settings.globalRecommendationsEnabled}
+          isAdmin={user.role === 'super_admin'}
+          onRefresh={handleRefreshGlobalRound}
+          onGenerateNewRound={user.role === 'super_admin' ? handleQuickGenerateRound : undefined}
         />
       )}
     </>
